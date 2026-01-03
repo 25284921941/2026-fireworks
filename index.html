@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 新年快乐 | Happy New Year</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap');
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: radial-gradient(circle at bottom, #8B0000, #2b0000);
+            font-family: 'Noto Serif SC', serif;
+        }
+
+        /* 玻璃拟态卡片 */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* 文字发光效果 */
+        .glow-text {
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        /* 按钮动画 */
+        .btn-animate {
+            transition: all 0.3s ease;
+        }
+        .btn-animate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 215, 0, 0.2);
+        }
+        .btn-animate:active {
+            transform: translateY(1px);
+        }
+
+        /* 灯笼摇摆动画 */
+        .lantern {
+            transform-origin: top center;
+            animation: swing 3s infinite ease-in-out alternate;
+        }
+        @keyframes swing {
+            0% { transform: rotate(-5deg); }
+            100% { transform: rotate(5deg); }
+        }
+
+        /* 祝福语淡入动画 */
+        .fade-in-up {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex items-center justify-center relative text-white">
+
+    <!-- 烟花 Canvas 背景 -->
+    <canvas id="fireworksCanvas" class="absolute top-0 left-0 w-full h-full z-0"></canvas>
+
+    <!-- 装饰性灯笼 (左上) -->
+    <div class="absolute top-0 left-4 md:left-20 z-10 hidden md:block lantern">
+        <div class="w-2 h-16 bg-yellow-600 mx-auto"></div>
+        <div class="w-24 h-20 bg-red-600 rounded-lg border-2 border-yellow-400 flex items-center justify-center shadow-lg relative">
+            <span class="text-3xl text-yellow-300 font-bold border-2 border-yellow-500 rounded-full w-12 h-12 flex items-center justify-center">福</span>
+        </div>
+        <div class="w-16 h-24 mt-[-5px] mx-auto flex justify-center space-x-1">
+             <div class="w-1 h-full bg-yellow-500"></div>
+             <div class="w-1 h-full bg-yellow-500"></div>
+             <div class="w-1 h-full bg-yellow-500"></div>
+        </div>
+    </div>
+
+    <!-- 装饰性灯笼 (右上) -->
+    <div class="absolute top-0 right-4 md:right-20 z-10 hidden md:block lantern" style="animation-delay: 1.5s;">
+        <div class="w-2 h-24 bg-yellow-600 mx-auto"></div>
+        <div class="w-24 h-20 bg-red-600 rounded-lg border-2 border-yellow-400 flex items-center justify-center shadow-lg relative">
+            <span class="text-3xl text-yellow-300 font-bold border-2 border-yellow-500 rounded-full w-12 h-12 flex items-center justify-center">春</span>
+        </div>
+        <div class="w-16 h-24 mt-[-5px] mx-auto flex justify-center space-x-1">
+             <div class="w-1 h-full bg-yellow-500"></div>
+             <div class="w-1 h-full bg-yellow-500"></div>
+             <div class="w-1 h-full bg-yellow-500"></div>
+        </div>
+    </div>
+
+    <!-- 主卡片内容 -->
+    <main class="z-20 p-4 w-full max-w-lg">
+        <div class="glass-card rounded-3xl p-8 md:p-12 text-center border-t-4 border-yellow-500">
+            
+            <!-- 年份 -->
+            <div class="mb-2">
+                <span class="text-yellow-400 font-bold tracking-widest uppercase text-sm md:text-base">HAPPY NEW YEAR</span>
+            </div>
+            <h1 class="text-6xl md:text-8xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-yellow-300 to-yellow-600 glow-text mb-4" style="font-family: 'Arial', sans-serif;">
+                2026
+            </h1>
+
+            <!-- 中文祝福 -->
+            <h2 class="text-3xl md:text-4xl font-bold mb-6 text-red-100 glow-text">
+                新年快乐
+            </h2>
+
+            <!-- 动态祝福语区域 -->
+            <div id="blessing-container" class="min-h-[80px] flex items-center justify-center mb-8">
+                <p id="blessing-text" class="text-lg md:text-xl text-yellow-200 leading-relaxed opacity-90">
+                    愿新的一年，<br>万事顺遂，平安喜乐。
+                </p>
+            </div>
+
+            <!-- 互动按钮 -->
+            <button id="celebrateBtn" class="group relative px-8 py-3 bg-gradient-to-r from-red-600 to-red-700 text-white font-bold rounded-full shadow-lg hover:shadow-yellow-500/50 btn-animate overflow-hidden">
+                <span class="absolute inset-0 w-full h-full bg-gradient-to-r from-yellow-400 to-yellow-600 opacity-0 group-hover:opacity-20 transition-opacity"></span>
+                <span class="flex items-center gap-2 text-lg">
+                    <i class="fas fa-fire-alt text-yellow-300"></i>
+                    开启好运 & 燃放烟花
+                </span>
+            </button>
+
+            <!-- 底部版权/小字 -->
+            <div class="mt-8 pt-4 border-t border-white/10 text-white/40 text-xs">
+                © 2026 New Year Celebration
+            </div>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * 烟花特效逻辑
+         */
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+
+        // 调整 Canvas 大小
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // 粒子类
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                // 随机速度和方向
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 3 + 1; // 爆炸力度
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.life = 1.0; // 生命值
+                this.decay = Math.random() * 0.015 + 0.01; // 衰减速度
+                this.gravity = 0.05; // 重力
+            }
+
+            update() {
+                this.vx *= 0.96; // 空气阻力
+                this.vy *= 0.96;
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life -= this.decay;
+            }
+
+            draw(ctx) {
+                ctx.globalAlpha = this.life;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // 创建烟花爆炸
+        function createFirework(x, y) {
+            const colors = ['#FFD700', '#FF4500', '#FF6347', '#00FFFF', '#FFFFFF', '#FF69B4'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const particleCount = 60; // 粒子数量
+
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        // 动画循环
+        function animate() {
+            // 拖尾效果：不完全清除画布，覆盖一层半透明背景
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, width, height);
+            
+            ctx.globalCompositeOperation = 'lighter';
+            
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                p.draw(ctx);
+                if (p.life <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+
+            // 自动偶尔燃放小烟花
+            if (Math.random() < 0.03) {
+                createFirework(Math.random() * width, Math.random() * height * 0.6);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        /**
+         * 交互与祝福语逻辑
+         */
+        const blessings = [
+            "2026 新年快乐！<br>愿你财源滚滚，好运连连！",
+            "辞旧迎新，<br>祝你身体健康，阖家幸福！",
+            "新的一年，<br>愿你所有的梦想都能实现！",
+            "大吉大利，<br>事业蒸蒸日上，生活步步高升！",
+            "平安喜乐，<br>愿你拥有一个充满爱与希望的2026！",
+            "福星高照，<br>前程似锦，万事如意！",
+            "岁岁平安，<br>年年有余，笑口常开！"
+        ];
+
+        const celebrateBtn = document.getElementById('celebrateBtn');
+        const blessingText = document.getElementById('blessing-text');
+        const blessingContainer = document.getElementById('blessing-container');
+
+        celebrateBtn.addEventListener('click', (e) => {
+            // 1. 燃放大量烟花
+            for(let i=0; i<5; i++) {
+                setTimeout(() => {
+                    const x = Math.random() * width;
+                    const y = Math.random() * (height * 0.7); // 偏上方爆炸
+                    createFirework(x, y);
+                }, i * 200);
+            }
+
+            // 2. 按钮中心爆炸特效（视觉反馈）
+            const rect = celebrateBtn.getBoundingClientRect();
+            const btnCenterX = rect.left + rect.width / 2;
+            const btnCenterY = rect.top + rect.height / 2;
+            createFirework(btnCenterX, btnCenterY);
+
+            // 3. 切换祝福语
+            // 添加淡出动画
+            blessingText.style.opacity = '0';
+            
+            setTimeout(() => {
+                // 随机选择一个新的祝福语（确保不重复）
+                let newBlessing;
+                do {
+                    newBlessing = blessings[Math.floor(Math.random() * blessings.length)];
+                } while (newBlessing === blessingText.innerHTML);
+
+                blessingText.innerHTML = newBlessing;
+                
+                // 重置并添加淡入动画
+                blessingText.style.opacity = '1';
+                blessingText.classList.remove('fade-in-up');
+                void blessingText.offsetWidth; // 触发重绘
+                blessingText.classList.add('fade-in-up');
+            }, 300);
+        });
+
+        // 鼠标点击任意位置燃放烟花
+        document.addEventListener('mousedown', (e) => {
+            // 排除点击按钮的情况，避免双重触发
+            if (e.target.closest('button')) return;
+            createFirework(e.clientX, e.clientY);
+        });
+        
+        // 触摸屏支持
+        document.addEventListener('touchstart', (e) => {
+             if (e.target.closest('button')) return;
+             for (let i = 0; i < e.touches.length; i++) {
+                createFirework(e.touches[i].clientX, e.touches[i].clientY);
+            }
+        }, {passive: true});
+
+    </script>
+</body>
+</html>
